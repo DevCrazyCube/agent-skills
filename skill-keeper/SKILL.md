@@ -43,11 +43,13 @@ The folder is a git repo: every change is a commit, so nothing good is ever lost
    For a big skill, test it on a real task or with the skill-creator skill's evals.
 4. Commit: `git -C ~/.agents/skills add <name> && git -C ~/.agents/skills commit -m "<name>: <what changed and why>"`.
    The commit hook pushes it to GitHub by itself (the owner wants every improvement on GitHub, 2026-12-17): the
-   whole folder to the private repo `DevCrazyCube/agent-skills`, and each skill named in
-   `~/.agents/si/skills-public.txt` to its public repo `claude-skill-<name>` after a privacy check. A minute later,
-   read the end of `~/.agents/si/skills-publish.log`; on `BLOCKED` or `FAILED`, fix the cause in the same task.
-   A public skill holds no names, contacts, friends' projects, home paths or security details of the owner's apps.
-   A skill goes on the public list only when the owner says so.
+   whole folder to the private backup `DevCrazyCube/agent-skills-private`, and every shareable skill to the PUBLIC
+   library `DevCrazyCube/agent-skills` after a privacy check (vendor skills and those in
+   `~/.agents/si/skills-private.txt`, such as security-principles, stay private). So write every skill as public:
+   no names, contacts, friends or their projects, home paths, money details or security internals of the owner's
+   apps. A minute after committing, read the end of `~/.agents/si/skills-publish.log`; on `BLOCKED` or `FAILED`,
+   fix the cause in the same task. A new skill that must stay private goes on `skills-private.txt` before its
+   first commit.
 5. Say in your final report which skill you made or changed, in one line.
 
 ## Sources of improvement
