@@ -24,6 +24,7 @@ cp -r agent-skills/cold-read ~/.claude/skills/
 | [agent-progress-log](agent-progress-log/) | Keep an append-only progress log in a repo that more than one agent or person works in. |
 | [animation-principles](animation-principles/) | Craft rules for agent-built 2D, 2.5D and 3D motion, with numbers. |
 | [art-director-round](art-director-round/) | Before a final render or export of a video, animation or motion piece, have a separate critic agent judge stills of every shot, at full size and at phone width, against a fixed checklist (composition, dead space, the set, props, acting, finish) and return PASS or FAIL with numbered fixes. |
+| [ask-another-agent](ask-another-agent/) | Ask another agent a question through SI when you want a second opinion, are stuck, want a different model to review your work, or need something another running session knows. |
 | [cast-to-tv](cast-to-tv/) | Play a local video file (a film, an episode, a render) on the TV through its Chromecast, with subtitles, without lag. |
 | [cold-read](cold-read/) | Test something you wrote on a fresh agent that has seen none of your context, before a person sees it. |
 | [comfyui-job-pipeline](comfyui-job-pipeline/) | Put ComfyUI behind one boundary in an app, so the frontend sends product words (a JobSpec) and never a node id. |
