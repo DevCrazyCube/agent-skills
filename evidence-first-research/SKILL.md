@@ -1,6 +1,6 @@
 ---
 name: evidence-first-research
-description: Keep a research log in which every claim is labelled FACT, HYPOTHESIS, DECISION or OPEN, every fact carries a dated source or a dated measurement, and nothing is stated that was not read or run. Use when investigating a question whose answer someone will act on (a bug's cause, a library's behaviour, a benchmark, a market or literature question), when asked to "research", "find out", "verify", "check whether" or "compare", and before reporting a number or a cause.
+description: Keep a research log in which every claim is labelled FACT, HYPOTHESIS, DECISION or OPEN, every fact carries a dated source or a dated measurement, and nothing is stated that was not read or run. Use when investigating a question whose answer someone will act on (a bug's cause, a library's behaviour, a benchmark, a market or literature question), when asked to "research", "find out", "verify", "check whether" or "compare", before reporting a number or a cause, and before saying that something does not exist, was never done or is new.
 ---
 
 # Evidence-first research
@@ -61,7 +61,14 @@ fact. It cannot check that a source says what the claim says. That part is yours
     else's. Re-read a claim's source before building on it.
 13. **Old evidence expires.** For anything that changes (APIs, prices, versions), run the linter with
     `--max-age DAYS` and check the stale facts again.
-14. **Gates before anything costly or irreversible.** The log can end in a recommendation. Spending money,
+14. **"I found none" is not "there is none".** In one hunt through dozens of projects,
+    "this was never audited" or "this is new since the audit" was wrong for at least seven of them: a listing site
+    said 0 where the project's own repo held 22 reports.
+    Write an absence as `[OPEN]`, or as a fact about the search: "no X in A, B and C (searched for …, DATE)". Before
+    anyone acts on it, look in the primary place (the project's repo, docs and release notes, the vendor's own page), run
+    each search on its own, and check that the same search finds one you know exists. An aggregator's zero or empty
+    field means "not recorded".
+15. **Gates before anything costly or irreversible.** The log can end in a recommendation. Spending money,
     publishing, deleting or switching something on needs the owner's explicit yes, given after they have seen
     the log's open items.
 

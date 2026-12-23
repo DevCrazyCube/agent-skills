@@ -126,7 +126,7 @@ day it names, and one of its hypotheses was tested while writing it and got its 
 | A fact holds no hedge word ("probably", "should be", "seems" …) | That a decision follows from its reason |
 | A hypothesis has a test, a decision a reason, an open item a question mark | That nothing was left out |
 
-The right-hand column is what [`SKILL.md`](SKILL.md) is for: fourteen rules, among them *what you remember is
+The right-hand column is what [`SKILL.md`](SKILL.md) is for: fifteen rules, among them *what you remember is
 a hypothesis until you have looked*, *a third party's claim is a fact about the claim*, *never invent a
 result*, *append, never rewrite*, and *unknowns fail loudly*.
 
@@ -223,7 +223,7 @@ while the failing example stays failing.
 ## Repo layout
 
 ```
-SKILL.md                         what Claude reads: the four labels, fourteen rules, the report's shape
+SKILL.md                         what Claude reads: the four labels, fifteen rules, the report's shape
 research-log-template.md         the empty log
 scripts/claims_lint.py           the linter (standard library only)
 tests/test_claims_lint.py        28 tests

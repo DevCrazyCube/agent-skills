@@ -11,6 +11,7 @@ owner closed the account on 2026-12-02. Every pod is a purchase from a small pre
 ## Rules
 
 1. **Ask first.** Tell the owner the live hourly price, the GPU, the price cap and the expected hours, and get a yes.
+   Count the paid startup in it (see below), and say so if the balance won't cover startup twice plus the work.
 2. One pod at a time, unless the owner explicitly asks for more.
 3. **Always tear down** right after pulling outputs (`down`), and log what it cost. A lost connection does not stop a pod.
 4. The API key is `~/.config/runpod/api_key`. Read it only inside a script that sends it to api.runpod.io.
@@ -25,6 +26,17 @@ owner closed the account on 2026-12-02. Every pod is a purchase from a small pre
 - `push` skips `out/`: copy outputs with rsync directly.
 - On the pod, never `pkill -f <pattern>` inside a `pod.py sh '...'` line containing that pattern (kills its own session).
 - StudySync's promo pipeline has its own scripts in `~/StudySync/promo-video/infra/`; read them before use.
+
+## Startup is paid time (measured 2026-12-20, a 60 GB model server)
+
+- The same image and model took 7 minutes to be ready on one host and was still not ready after 20 on the next, probably
+  because that host first had to fetch the 9.7 GB image. Every new pod can land on such a host, so
+  tell the owner "7 to 20+ minutes".
+- Say "ready" only after the pod has answered a real request. Hand over the start
+  command alone; mention `down` in a sentence, not in a copy block below it (that deleted a ready pod).
+- For a pod that serves something, the REST API v2 (`https://api.runpod.io/v2`) takes a `stopAt` time and has
+  `/pods/<id>/logs`. RunPod's HTTPS proxy answers 403 to Python's default User-Agent, so set your own.
+  Working example: `~/llm-pod/qwenpod.py`.
 
 ## What's worth it (measured 2026-12-09)
 
