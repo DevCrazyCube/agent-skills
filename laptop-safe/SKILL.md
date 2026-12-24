@@ -1,6 +1,6 @@
 ---
 name: laptop-safe
-description: Run builds, tests, dev servers, headless browsers, renders and big data jobs on the owner's laptop without crashing it. Use before any heavy job (vitest, pytest, tsc, next build, Chromium, ffmpeg, Remotion, Blender), when memory is tight, when a job died with no traceback, or after the laptop froze or crashed.
+description: Run builds, tests, dev servers, headless browsers, renders and big data jobs on the owner's laptop without crashing it. Use before any heavy job (vitest, pytest, tsc, next build, Chromium, ffmpeg, Remotion, Blender), when memory is tight, when a job died with no traceback, when the disk is full or needs cleaning up, or after the laptop froze or crashed.
 ---
 
 # Running heavy work on this laptop
@@ -18,7 +18,11 @@ highest `oom_score` first. On 2026-10-19 three parallel jobs took the whole desk
    If an owner render runs (`render.mjs`, `render2.mjs`, `stu-frames.mjs`, ffmpeg, kokoro, Blender), wait for it:
    a small job of yours can get *their* render killed.
 3. Keep any single job under ~2 GB RSS. vitest: `--maxWorkers=2`. One full pytest suite at a time across agents.
-4. Don't start dev servers or browsers to "look" at UI unless asked: the owner runs and reviews the app themselves.
+4. **Cap a job whose memory you can't predict** (fuzzers, `forge test`, compilers on unknown code). `heavy` only checks
+   free memory at the start. On 2026-12-22 two test runs passed 7 GB, one of them within 39 seconds. This kills the job
+   at the limit (exit 137) instead of freezing the laptop:
+   `systemd-run --user --scope -q -p MemoryMax=4500M -p MemorySwapMax=512M heavy <cmd>`
+5. Don't start dev servers or browsers to "look" at UI unless asked: the owner runs and reviews the app themselves.
    Edit, lint the changed files, tell them how to start it.
 
 ## While working
@@ -48,5 +52,30 @@ highest `oom_score` first. On 2026-10-19 three parallel jobs took the whole desk
   (`find <folder> -mmin -60 | head -1` prints nothing) and nothing holds open (`lsof +D <folder>` prints nothing):
   `cp -a` it to `~/tmp-archive/<date>/`, compare file count and size, remove it, and leave a symlink in its place.
   That freed 4 GB without stopping a process. Check `df -h ~` first: the disk is nearly full too.
+- **"My laptop crashed":** check before you name a cause: `journalctl -b -1 -n 200 --no-pager`, and
+  `journalctl -b -1 --no-pager -g 'Power key pressed|Powering off'`. On 2026-12-23 the "crash" was a short press of the
+  power key followed by a normal shutdown. The log can't say whether the screen had frozen before that: ask.
 - Job vanished without a traceback: `journalctl -u earlyoom --since today --no-pager | grep 'sending SIG'`.
 - Long jobs better done elsewhere: CPU-parallel renders → the `runpod` skill (costs money, ask first).
+
+## When the disk is full
+
+It sat at 99% on 2026-12-23. The first answer to "what fills it?" came from a measurement that had been cut off, and the
+owner had to ask again. The cleanup then took it from 6 GB free to 66 GB.
+
+1. **Measure everything, in parallel** (one plain `du` over the home folder takes more than a minute):
+   `find ~ -mindepth 1 -maxdepth 1 -print0 | xargs -0 -P8 -n1 du -xsh 2>/dev/null | sort -rh | head -20`
+   Then `/usr`, `/var/cache/pacman/pkg`, `/var/log/journal` and `docker system df`. Add it up: if the total is far below
+   "used" in `df -h /`, you missed something, so don't report yet.
+2. **Show one list, biggest first,** split into what comes back by itself (`node_modules`, `.next`, build caches, failed
+   captures, old packages) and what doesn't (worlds, footage, datasets, databases). Get a yes on named items.
+3. **Look inside before you delete,** also after a yes. One game install was 30 GB of map cache around 0.4 GB of the
+   owner's own worlds: copy such things out, check the copy, then delete. Check that no dev server uses a build folder and
+   no kept project reads from the folder.
+4. **For videos and renders,** search `~/.agents/si/learning/reels` for the folder name first. A piece the owner loved is
+   the reference for new work: name it and offer to keep the final file and its notes. In that cleanup the best-rated film
+   went with its folder, and nobody had mentioned it.
+5. Leave Docker volumes alone, they hold databases. Commands that need `sudo` go to the owner to run, such as
+   `sudo paccache -rk2`.
+6. Afterwards: say what went, what was kept and where, and what must be reinstalled. Note deleted folders in the
+   project's memory.
