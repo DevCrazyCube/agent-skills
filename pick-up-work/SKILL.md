@@ -1,6 +1,6 @@
 ---
 name: pick-up-work
-description: Continue work another agent or an earlier session started — when Claude's usage ran out and Codex or Gemini takes over, a session crashed or was lost, the owner asks "what was Claude doing", "keep going with his work", "where were we", or a friend's agent left work half done. Reconstructs the state from git, memories, the brain archive and live sessions before touching anything.
+description: Continue work another agent or an earlier session started — when Claude's usage ran out and Codex or Gemini takes over, a session crashed or was lost, the owner asks "what was Claude doing", "keep going with his work", "where were we", "did the background agents stop?", or a friend's agent left work half done. Reconstructs the state from git, memories, the brain archive and live sessions before touching anything.
 ---
 
 # Picking up someone else's work
@@ -35,5 +35,10 @@ Audit the earlier agent's work critically; list defects you find instead of sile
 - Work on the same branch/worktree unless it is broken; never redo work that's committed and verified.
 - Follow the project's rules (its memory beats your habits). A friend's repo (the owner's memory says which):
   only do what the owner asked, and write its docs and commits in the language the repo already uses.
+- **"Keep going, take the next one" stays in force until the owner ends it,** also after a crash, a summary or a new
+  session. When the last background job finishes, start the next item from the queue in the same turn. If you can't
+  (memory, disk, money, a choice that is theirs), make that the first line: "nothing is running now, because ...".
+  In one evening (2026-12-24) a session let its hunts run out twice while it wrote up results, and both times the owner
+  had to find out by asking.
 - Leave a trail for the next agent: commit messages, the project's progress file, and a memory note if you learned
   something durable.
