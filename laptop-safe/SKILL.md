@@ -22,7 +22,16 @@ highest `oom_score` first. On 2026-10-19 three parallel jobs took the whole desk
    free memory at the start. On 2026-12-22 two test runs passed 7 GB, one of them within 39 seconds. This kills the job
    at the limit (exit 137) instead of freezing the laptop:
    `systemd-run --user --scope -q -p MemoryMax=4500M -p MemorySwapMax=512M heavy <cmd>`
-5. Don't start dev servers or browsers to "look" at UI unless asked: the owner runs and reviews the app themselves.
+5. **Check the power mode:** `powerprofilesctl get`. On 2026-12-25 the laptop was on the charger but in `power-saver`,
+   at 1.2 GHz instead of 3.7: agents built for two hours at a third of the speed until the owner asked to speed it up,
+   and the same night a proof failed because it ran close to a 2-second limit. On the charger
+   (`cat /sys/class/power_supply/A*/online` prints 1), this holds full speed for one job and puts the old mode back after:
+   `powerprofilesctl launch -p performance heavy <cmd>`
+   Tell the owner it will be hot and loud. A speed, fps or timing number counts only with the mode written next to it.
+6. **Check the disk before a job that writes a lot** (`df -h ~`), and give every agent you brief a floor to stop at, such as
+   14 GB free. On 2026-12-25 one agent's tests filled the disk to 0 while other projects were saving files.
+   Go's build cache alone reached 19 GB; `go clean -cache` empties it when no Go build is running.
+7. Don't start dev servers or browsers to "look" at UI unless asked: the owner runs and reviews the app themselves.
    Edit, lint the changed files, tell them how to start it.
 
 ## While working
