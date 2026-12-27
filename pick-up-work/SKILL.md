@@ -1,6 +1,6 @@
 ---
 name: pick-up-work
-description: Continue work another agent or an earlier session started — when Claude's usage ran out and Codex or Gemini takes over, a session crashed or was lost, the owner asks "what was Claude doing", "keep going with his work", "where were we", "did the background agents stop?", or a friend's agent left work half done. Reconstructs the state from git, memories, the brain archive and live sessions before touching anything.
+description: Continue work another agent or an earlier session started — when Claude's usage ran out and Codex or Gemini takes over, a session crashed or was lost, the owner asks "what was Claude doing", "keep going with his work", "where were we", "did the background agents stop?", the internet dropped and agents were cut off, or a friend's agent left work half done. Reconstructs the state from git, memories, the brain archive and live sessions before touching anything.
 ---
 
 # Picking up someone else's work
@@ -40,5 +40,15 @@ Audit the earlier agent's work critically; list defects you find instead of sile
   (memory, disk, money, a choice that is theirs), make that the first line: "nothing is running now, because ...".
   In one evening (2026-12-24) a session let its hunts run out twice while it wrote up results, and both times the owner
   had to find out by asking.
+- **After an internet outage, assume background agents stopped.** On 2026-12-26 and 27 bad wifi cut off agents in three waves,
+  up to five at once. They end with "Connection dropped" or "Can't reach the API server", which is not a result.
+  1. Find the weak link before you name a cause: `ping -c 5 "$(ip route | awk '/^default/ {print $3; exit}')"` tests the
+     router, `getent hosts github.com` tests name lookup. Lost packets or replies near a second from the router mean the
+     wifi, so the owner can restart the router or plug in a cable.
+  2. When it holds, go through every agent that was running and continue the same one with its context (Claude Code:
+     `SendMessage` to its id). A fresh agent repeats the work.
+  3. A step that must not happen twice (a mail, a form, a payment, a push) may have gone through before the line dropped:
+     check at the receiving end before repeating it.
+  4. For the rest of that night, let downloads retry by themselves, or run tests from packages already on the disk.
 - Leave a trail for the next agent: commit messages, the project's progress file, and a memory note if you learned
   something durable.
