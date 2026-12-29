@@ -43,7 +43,11 @@ fact. It cannot check that a source says what the claim says. That part is yours
    source. If neither exists, write "not measured" under the log's last heading. No estimate dressed as a
    measurement, no example output that was not produced.
 5. **Record the command, not the impression.** `(measured: …)` holds the exact command or the file it wrote, so
-   someone else can run it. Note versions and the machine in the Setup line.
+   someone else can run it. Note versions and the machine in the Setup line. Read the version from the source or the
+   program itself: a release tag can point to older code.
+   **Exit code 0 is not "the tests passed".** `go test -run`, `node --test --test-name-pattern` and `forge test
+   --match-test` exit 0 when the filter matches nothing. Count the tests that ran and passed, by name. An agent once
+   reported "6 of 7 passed" about runs in which no test had run.
 6. **A hedge moves the claim.** If the sentence needs "probably", "should" or "seems", it is a hypothesis.
    Write it as one, with the test that would settle it.
 7. **A hypothesis names its test before the test is run.** Then run it if it is cheap. The result is a new

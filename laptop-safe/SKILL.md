@@ -30,7 +30,8 @@ highest `oom_score` first. On 2026-10-19 three parallel jobs took the whole desk
    Tell the owner it will be hot and loud. A speed, fps or timing number counts only with the mode written next to it.
 6. **Check the disk before a job that writes a lot** (`df -h ~`), and give every agent you brief a floor to stop at, such as
    14 GB free. On 2026-12-25 one agent's tests filled the disk to 0 while other projects were saving files.
-   Go's build cache alone reached 19 GB; `go clean -cache` empties it when no Go build is running.
+   Go's build cache alone reached 19 GB; `go clean -cache` empties it when no Go build is running. Deleting only its older
+   files during a build is no safer: on 2026-12-27 and 29 that broke running builds.
 7. Don't start dev servers or browsers to "look" at UI unless asked: the owner runs and reviews the app themselves.
    Edit, lint the changed files, tell them how to start it.
 
@@ -38,6 +39,11 @@ highest `oom_score` first. On 2026-10-19 three parallel jobs took the whole desk
 
 - `/tmp` (and the agent scratchpad under `/tmp/claude-1000`) is **tmpfs = RAM**. Put frames, videos, venvs and datasets on disk
   (e.g. under the project or `~/tmp-archive/`), and delete frames after encoding.
+- **Give a job that can be cut off its own temp folder, and remove that afterwards.** A job stopped by `timeout` or earlyoom
+  leaves its temp files behind. On 2026-12-29, 157 leftovers (3.6 GB) made a build fail with "disk quota exceeded"
+  while `/tmp` was only 70% full: it has a limit per user. In a bash script:
+  `export TMPDIR=$(mktemp -d /tmp/job.XXXXXX); trap 'rm -rf "$TMPDIR"' EXIT; timeout 540 <cmd>` (no `exec`, or the trap
+  never runs). Afterwards, also look for servers your test started: one test left nine running and 6.6 GB on the disk.
 - Never read a file over ~50 MB whole (transcripts, logs, datasets): use `grep`, `tail`, streaming.
 - Wait on a pid (`tail --pid=<pid> -f /dev/null`) or a file, never `until pgrep -f <pattern>`: the pattern matches the loop itself.
 - `pkill -f <pattern>` run from a tool shell kills that shell. Use `pkill -x <name>` or a pid.
