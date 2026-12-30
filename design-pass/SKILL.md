@@ -98,6 +98,18 @@ eruit komt is diabolical" (owner, 2026-12-12). What sells a shop is the shop its
 6. Also banned here: tiny caps labels over every heading, a giant rating number beside a checklist, dark cards with
    bright borders in a grid, alternating dark and cream bands with the same heavy italic heading in each.
 
+## A page that sells a service to businesses
+
+When the owner offers a service (a check, a scan), start calm and premium, like an Apple product page: white, light grey and
+black, one accent colour on the button only, large tight type, a lot of empty space. The confident colour they love is for apps:
+full-width colour bands and a loud themed object were rejected here (2026-12-29), the calm version accepted a round later.
+
+- **One realistic object that means the offer,** rendered with real light and material (a metal padlock for a security check),
+  with one small physical movement. No Blender on the laptop: a small path tracer of your own that writes WebP frames was enough.
+- **Show the problem before the offer,** with one example the customer recognises, such as a fake mail in their own name.
+- **Asked for working animations?** Let the object answer to scroll and drag and let the example play out. Check reduced motion,
+  dark mode and the published link. At the hand-over, say what is a guess (the price) and what is missing (contact details).
+
 ## A game
 
 A game the owner picked on its pitch was then rejected three times in one day (2026-12-14): the loop built was not

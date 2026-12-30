@@ -3,7 +3,7 @@
 
   cast.py find                                    list the Chromecasts on this network (address, name, model)
   cast.py play CHROMECAST_IP VIDEO.mp4 [--subs SUBS.vtt] [--lang en-US] [--start SECONDS]
-                                       [--port 8010] [--fifo PATH]
+                                       [--port 8010] [--fifo PATH] [--paused] [--clock]
 
 play serves the file over HTTP from this machine and tells the Chromecast's default media receiver to load it.
 The Chromecast plays the file itself, so nothing is re-encoded and seeking works. The file must already be
@@ -11,6 +11,9 @@ something a Chromecast plays: MP4 with H.264 video and AAC audio; subtitles as W
 
 It keeps running while the film plays (it is the file server). Control it by writing to the FIFO:
   echo pause > FIFO      echo play > FIFO      echo 'seek 600' > FIFO      echo 'vol 0.5' > FIFO      echo stop > FIFO
+
+To keep something else in step with the TV: --paused loads the film and waits for 'play', and --clock prints the
+TV's own position twice a second as 'clock <unix time> <state> <position>'.
 """
 import argparse, json, os, re, socket, ssl, struct, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -172,10 +175,10 @@ def local_ip(toward):
         s.close()
 
 
-def load(base, video, subs, lang, start):
+def load(base, video, subs, lang, start, autoplay=True):
     media = {'contentId': base + '/movie.mp4', 'streamType': 'BUFFERED', 'contentType': 'video/mp4',
              'metadata': {'metadataType': 0, 'title': os.path.basename(video)}}
-    msg = {'type': 'LOAD', 'requestId': 0, 'sessionId': state['session'], 'autoplay': True, 'currentTime': start,
+    msg = {'type': 'LOAD', 'requestId': 0, 'sessionId': state['session'], 'autoplay': autoplay, 'currentTime': start,
            'media': media}
     if subs:
         msg['activeTrackIds'] = [1]
@@ -224,6 +227,13 @@ def ping():
         send('receiver-0', NS_HB, {'type': 'PING'})
 
 
+def ask_clock():
+    while True:
+        time.sleep(0.5)
+        if state['msid'] is not None:
+            send(state['transport'], NS_MEDIA, {'type': 'GET_STATUS', 'requestId': 0})
+
+
 def play(a):
     global sock
     for f in (a.video, a.subs):
@@ -249,6 +259,8 @@ def play(a):
     send('receiver-0', NS_RCV, {'type': 'LAUNCH', 'requestId': 0, 'appId': APP})
     threading.Thread(target=ping, daemon=True).start()
     threading.Thread(target=control, args=(fifo,), daemon=True).start()
+    if a.clock:
+        threading.Thread(target=ask_clock, daemon=True).start()
 
     last = None
     while True:
@@ -263,7 +275,7 @@ def play(a):
             if app and not state['loaded']:
                 state.update(transport=app['transportId'], session=app['sessionId'], loaded=True)
                 send(app['transportId'], NS_CONN, {'type': 'CONNECT'})
-                load(base, a.video, a.subs, a.lang, a.start)
+                load(base, a.video, a.subs, a.lang, a.start, not a.paused)
                 log('LOAD sent')
             elif state['loaded'] and not app:
                 log('receiver app gone, exiting')
@@ -275,6 +287,8 @@ def play(a):
                 if cur != last:
                     log('state', cur, 'pos', s.get('currentTime'))
                     last = cur
+                if a.clock:
+                    print('clock %.2f %s %s' % (time.time(), s.get('playerState'), s.get('currentTime')), flush=True)
         elif t in ('LOAD_FAILED', 'LOAD_CANCELLED', 'INVALID_REQUEST', 'LAUNCH_ERROR', 'CLOSE'):
             log(t, p)
 
@@ -324,6 +338,8 @@ def main(argv=None):
     p.add_argument('--start', type=float, default=0, help='start position in seconds')
     p.add_argument('--port', type=int, default=8010, help='port the file is served on (default 8010)')
     p.add_argument('--fifo', help='control FIFO (default $XDG_RUNTIME_DIR/cast-to-tv.ctl)')
+    p.add_argument('--paused', action='store_true', help="load the film but wait for 'play' on the FIFO")
+    p.add_argument('--clock', action='store_true', help="print the TV's own position twice a second")
     p.set_defaults(fn=play)
     a = ap.parse_args(argv)
     a.fn(a)

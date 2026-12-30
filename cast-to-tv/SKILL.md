@@ -57,7 +57,8 @@ installing them needs the owner's OK).
    cd ~/Downloads/cast-tmp && setsid nohup python3 ~/.agents/skills/cast-to-tv/scripts/cast.py play CHROMECAST_IP movie.mp4 --subs subs.vtt > cast.log 2>&1 &
    ```
 6. **Check that it plays.** `cast.log` should reach `state ('PLAYING', ...` within about 10 s (`[1]` in that line means
-   the subtitle track is on), and still say PLAYING 25 s later. You cannot see the TV: tell the owner the time of the first spoken line so they can
+   the subtitle track is on), and still say PLAYING 25 s later. PLAYING comes before the picture: on 2026-12-29 the TV was at
+   least 10 s behind it. With `--clock` the log also shows whether the position really moves. You cannot see the TV: tell the owner the time of the first spoken line so they can
    confirm the subtitles show.
 7. **Give the owner the controls**, in a `text` block. The TV remote and the Google Home app also work.
    ```text
@@ -69,6 +70,22 @@ installing them needs the owner's OK).
    ```
 8. **Clean up.** Tell the owner the size and path of `~/Downloads/cast-tmp`, and delete it when they say the film is
    over, or before the next cast. The disk is nearly full; a forgotten copy is several GB.
+
+## The TV in step with something else (a show on the laptop, a countdown)
+
+Starting both at the same moment fails: the TV first has to load. What worked, within 0.3 s by the TV's own clock:
+
+1. **Keep the film light:** about 4 Mbit/s (`-maxrate 4M -bufsize 4M`). The wifi to the TV measured 4 to 8 that evening, and a
+   9 Mbit/s film fell behind. Put 10 to 15 s of black or a countdown in front, so the laptop has time to join.
+2. **Load it paused:** `cast.py play CHROMECAST_IP movie.mp4 --paused --clock > cast.log`. Wait for `PAUSED` in the log, then
+   about 9 s more for the buffer, then `echo play` to the FIFO.
+3. **Follow the TV's clock, not your own.** `--clock` prints `clock <unix time> <state> <position>` twice a second. Once the
+   position has moved for two seconds, the film's zero is `unix time - position`; start the laptop part from that. If it goes
+   back to BUFFERING, wait for the next steady run.
+4. Have a way out: no steady clock within 25 s means stop the TV and run the laptop part alone.
+5. Ask the owner to look at both screens. The picture can still be a little behind the TV's clock, and only they can see that.
+
+A cast interrupts whatever is on the TV, at the TV's own volume. Say so before a test, and before anything that starts by itself.
 
 ## Gotchas
 
@@ -95,5 +112,5 @@ installing them needs the owner's OK).
 ## Tests
 
 `cd ~/.agents/skills/cast-to-tv && heavy python3 -m unittest discover -s tests` checks the file server (ranges, the
-headers a Chromecast needs) and the message framing. Nothing in the tests touches a Chromecast.
+headers a Chromecast needs), the message framing and the load message. Nothing in the tests touches a Chromecast.
 `hlscast.py` has no tests yet; it played a full film on 2026-12-12.

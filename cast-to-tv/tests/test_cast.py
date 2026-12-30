@@ -3,7 +3,7 @@
 
   python3 -m unittest discover -s tests        (from the skill folder; standard library only)
 """
-import http.client, os, struct, subprocess, sys, tempfile, threading, unittest
+import ast, http.client, os, socket, ssl, struct, subprocess, sys, tempfile, threading, unittest
 from http.server import ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -104,6 +104,94 @@ class Framing(unittest.TestCase):
         self.assertEqual(cast.varint(0), b'\x00')
         self.assertEqual(cast.varint(127), b'\x7f')
         self.assertEqual(cast.varint(300), b'\xac\x02')
+
+
+class Load(unittest.TestCase):
+    def sent(self, *args):
+        out, real = [], cast.send
+        cast.send = lambda dst, ns, payload: out.append(payload)
+        try:
+            cast.load('http://10.0.0.2:8010', '/films/film.mp4', None, 'en-US', 0, *args)
+        finally:
+            cast.send = real
+        return out[0]
+
+    def test_plays_at_once_by_default(self):
+        self.assertIs(self.sent()['autoplay'], True)
+
+    def test_paused_waits_for_play(self):
+        self.assertIs(self.sent(False)['autoplay'], False)
+
+    def test_hlscast_takes_the_same_arguments(self):
+        # hlscast.py puts its own load() in place of this one
+        def args(name):
+            with open(os.path.join(HERE, '..', 'scripts', name)) as f:
+                fn = next(n for n in ast.parse(f.read()).body if isinstance(n, ast.FunctionDef) and n.name == 'load')
+            return ast.dump(fn.args)
+        self.assertEqual(args('cast.py'), args('hlscast.py'))
+
+
+class FakeChromecast(unittest.TestCase):
+    """Runs play() against a TLS server on this machine that answers like a Chromecast."""
+
+    def test_paused_and_clock(self):
+        with tempfile.TemporaryDirectory() as d:
+            key, crt, film = (os.path.join(d, n) for n in ('k.pem', 'c.pem', 'film.mp4'))
+            r = subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', crt,
+                                '-days', '1', '-subj', '/CN=fake'], capture_output=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(film, 'wb') as f:
+                f.write(b'x' * 100)
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            ctx.load_cert_chain(crt, key)
+            srv = socket.create_server(('127.0.0.1', 0))
+            srv.settimeout(15)
+            seen = []
+
+            def tv():
+                c = ctx.wrap_socket(srv.accept()[0], server_side=True)
+                c.settimeout(15)
+
+                def need(n):
+                    b = b''
+                    while len(b) < n:
+                        x = c.recv(n - len(b))
+                        if not x:
+                            raise ConnectionError
+                        b += x
+                    return b
+
+                def answer(ns, p):
+                    c.sendall(cast.enc('receiver-0', 'sender-0', ns, p))
+                apps = [{'appId': cast.APP, 'transportId': 't', 'sessionId': 's'}]
+                asked = 0
+                while asked < 2:
+                    p = cast.dec(need(struct.unpack('>I', need(4))[0]))[2]
+                    seen.append(p)
+                    if p['type'] == 'LAUNCH':
+                        answer(cast.NS_RCV, {'type': 'RECEIVER_STATUS', 'status': {'applications': apps}})
+                    if p['type'] in ('LOAD', 'GET_STATUS'):
+                        asked += p['type'] == 'GET_STATUS'
+                        answer(cast.NS_MEDIA, {'type': 'MEDIA_STATUS', 'status': [
+                            {'mediaSessionId': 1, 'playerState': 'PAUSED', 'currentTime': 0}]})
+                answer(cast.NS_RCV, {'type': 'RECEIVER_STATUS', 'status': {'applications': []}})
+                try:
+                    c.recv(1)
+                except OSError:
+                    pass
+                c.close()
+            t = threading.Thread(target=tv, daemon=True)
+            t.start()
+            code = ("import sys, cast, socket; real = socket.create_connection; "
+                    "socket.create_connection = lambda a, **k: real(('127.0.0.1', %d), **k); "
+                    "cast.main(sys.argv[1:])" % srv.getsockname()[1])
+            r = subprocess.run([sys.executable, '-c', code, 'play', '127.0.0.1', film, '--port', '0', '--paused', '--clock',
+                                '--fifo', os.path.join(d, 'ctl')], capture_output=True, text=True, timeout=30,
+                               cwd=os.path.join(HERE, '..', 'scripts'))
+            srv.close()
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIs(next(p for p in seen if p['type'] == 'LOAD')['autoplay'], False)
+            self.assertRegex(r.stdout, r'(?m)^clock \d+\.\d\d PAUSED 0$')
 
 
 class CommandLine(unittest.TestCase):

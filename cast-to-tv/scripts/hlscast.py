@@ -60,11 +60,11 @@ def serve(self, body):
 cast.Handler.serve = serve
 
 
-def load(base, video, subs, lang, start):
+def load(base, video, subs, lang, start, autoplay=True):
     media = {'contentId': base + '/index.m3u8', 'streamType': 'BUFFERED', 'contentType': 'application/x-mpegurl',
              'hlsSegmentFormat': 'ts', 'hlsVideoSegmentFormat': 'mpeg2_ts',
              'metadata': {'metadataType': 0, 'title': os.path.basename(os.path.dirname(d))}}
-    msg = {'type': 'LOAD', 'requestId': 0, 'sessionId': cast.state['session'], 'autoplay': True,
+    msg = {'type': 'LOAD', 'requestId': 0, 'sessionId': cast.state['session'], 'autoplay': autoplay,
            'currentTime': start, 'media': media}
     if subs:
         msg['activeTrackIds'] = [1]
