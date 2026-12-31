@@ -56,6 +56,25 @@ highest `oom_score` first. On 2026-10-19 three parallel jobs took the whole desk
   "i am literally in workspace 3"). For looks that need no sign-in, use a headless browser through `heavy`.
 - Replace a running script atomically (`write x.new && mv -f x.new x`); shells read scripts while running.
 
+## When you send out background agents
+
+They share this laptop, its Docker and one scratch folder, and they tidy up after themselves. In one day (2026-12-30) that went
+wrong three times: a wildcard in the shared scratch folder, a `docker builder prune` that wiped about 10 GB of build cache, also from
+the owner's own projects, and hours later a `docker buildx prune` by an agent whose brief already forbade it. Put this in every brief:
+
+- **Your own subfolder, and delete by exact name.** Never with a wildcard in a folder others use too.
+- **No `docker ... prune` in any form,** also not with a filter. Label what you make (`docker run --label lane=<name>`,
+  `docker build --label lane=<name>`), and afterwards remove only what this lists: `docker ps -aq --filter label=lane=<name>`,
+  `docker images -q --filter label=lane=<name>`. Leave the build cache alone. If the disk needs it, ask the owner.
+- **Reading first; a build or a container only after your yes,** one or two at a time.
+
+Check when an agent reports back, and at once when disk space suddenly appears: `docker ps -a`, `docker images`, `docker volume ls`.
+Tell the owner what went, also when it can be rebuilt.
+
+**A test that depends on timing can fail because the laptop is busy.** Two did that night: a repair test that passed on the second
+run, and one the owner ran by hand, on a test phone that hadn't finished starting. Pause your own jobs first
+(`docker pause <name>`, afterwards `docker unpause <name>`) and run it again before you believe a failure. Report both runs.
+
 ## When memory is tight or something died
 
 - Show the owner what uses memory per program and whose it is; stop only your own processes. Their browsers and old agent

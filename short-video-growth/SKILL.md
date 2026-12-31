@@ -99,6 +99,11 @@ numbers: `film-ear-eye`. How things move: `animation-principles`.
 - **Narration: natural, with real emotion.** The owner rejected a dry read ("the voice doesnt keep me hooked") and
   then an over-performed, sped-up hype read; a natural storytelling voice at tempo 1.05 stayed. Audition on a real
   script passage and let the owner choose by ear. Never pitch-shift or time-stretch a voice; record continuous takes.
+- **Choosing a synthetic voice** (also one that reads an app's or agent's answers aloud): you can't hear it, so ask first for
+  gender, age, accent, speed and mood, and filter on those before the first sample. Dutch voices are often Flemish, and a
+  model trained on many languages can keep an accent. Then play three to five voices with the same sentence at normal speed
+  and let the owner pick a number. An agent that chose for the owner had five voices rejected within an hour: old and slow
+  with a Flemish accent, fake, half Flemish, so low it passed for a man, and pitched up until it sounded like a baby.
 - **Music and effects in promos: never synthesize a score.** Four promos with code-generated upbeat pluck or pad
   scores and filtered-noise whooshes were rejected as elevator music or cheap, and the owner asked for real app sounds.
   What was accepted: no music, a quiet recorded room tone, and one family of designed UI-motion effects from licensed
