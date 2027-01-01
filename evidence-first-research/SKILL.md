@@ -72,6 +72,11 @@ fact. It cannot check that a source says what the claim says. That part is yours
     anyone acts on it, look in the primary place (the project's repo, docs and release notes, the vendor's own page), run
     each search on its own, and check that the same search finds one you know exists. An aggregator's zero or empty
     field means "not recorded".
+    **A source you could not open is `[OPEN]` too, and it can block the answer.** If it could overturn the conclusion (a
+    known-issues list, an audit, a changelog), try it first and by another route, such as a real browser; until someone has read
+    it, the answer is "not known yet". One finding was built, tested and called ready while the one list that had refused
+    the script already described it. Put "could not open" at the top of what you hand to another agent, and look for it
+    first in what you get back.
 15. **Gates before anything costly or irreversible.** The log can end in a recommendation. Spending money,
     publishing, deleting or switching something on needs the owner's explicit yes, given after they have seen
     the log's open items.
