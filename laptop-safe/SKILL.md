@@ -32,7 +32,15 @@ highest `oom_score` first. On 2026-10-19 three parallel jobs took the whole desk
    14 GB free. On 2026-12-25 one agent's tests filled the disk to 0 while other projects were saving files.
    Go's build cache alone reached 19 GB; `go clean -cache` empties it when no Go build is running. Deleting only its older
    files during a build is no safer: on 2026-12-27 and 29 that broke running builds.
-7. Don't start dev servers or browsers to "look" at UI unless asked: the owner runs and reviews the app themselves.
+7. **Is the owner using the laptop right now?** `heavy` looks at free memory, not at the processor. On 2027-01-01 nine agents ran test
+   suites and compilers while the owner watched a series: load 35 on 8 threads, and the video kept stuttering until they told
+   the agents to stop. Before you start a job or send out agents: `playerctl -a status` (any line `Playing`) and `cat /proc/loadavg`.
+   - Something is playing, or the first number is above 8: one heavy job at a time for all your agents together, at the lowest
+     priority and with a cap on the processor. The one urgent test ran with these limits later during the same series:
+     `systemd-run --user --scope -q -p CPUQuota=300% -p CPUWeight=10 -p IOWeight=10 nice -n 19 ionice -c 3 heavy <cmd>`
+   - They say it lags: pause your own agents and jobs first (note where each one was), check that the load really drops, then
+     say what stopped and what still runs. Start again when they say so, with two or three agents, not nine.
+8. Don't start dev servers or browsers to "look" at UI unless asked: the owner runs and reviews the app themselves.
    Edit, lint the changed files, tell them how to start it.
 
 ## While working

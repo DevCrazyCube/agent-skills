@@ -78,6 +78,18 @@ devcrazycube.github.io). Design process and taste are in `design-pass`; this is 
     so the cart started full, emptied and refilled (a shop demo, 2026-12-12). On a rAF scroll handler, count the steps whose
     top is above `innerHeight * .5`, start at 0, and act only when the count changes.
 
+16. **Cards moved by the scroll must come to rest in place.** Sideways cards tied to every scrolled pixel stopped half-way when the
+    reader did, and the owner saw at once that the active one wasn't centred. The test had only used the arrows, which
+    always land right. Let the scroll pick the nearest step (`Math.round`) and tween to it (~0.75 s, ease-out); test by
+    stopping at random scroll positions and measuring the active card's centre against its container's.
+    Text in a step that isn't active yet stays readable: dimmed to near nothing, it looked broken when the trigger was late.
+17. **An icon that "breathes" stays still; the light behind it breathes.** Animating groups inside each SVG cost 38% of a CPU core
+    at rest. Whole SVG layers moved by the compositor cost 0.2%, but scaling them made every icon blurry. What was kept: a sharp, still
+    icon with a soft radial gradient behind it (`::before`) whose `opacity` animates, paused off screen.
+18. **In a published artifact the frame changes size after load.** ScrollTrigger kept the positions from before that, so the menu
+    marker and the steps were out of line, while the local copy was fine. Read `getBoundingClientRect()` on scroll and from a
+    `ResizeObserver` on the body instead of storing positions, and check the published link.
+
 - **Product screens: use the recording, not frame 1.** The first frame of an animated recording can be mid-transition
   (a flashcard caught mid-swipe, off-centre, sat on the portfolio for weeks). Turn animated WebP or GIF recordings into
   short H.264 loops (PIL frames with their own durations piped into ffmpeg at a constant 30 fps, CRF ~26, faststart:

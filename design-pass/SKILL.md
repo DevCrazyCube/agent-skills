@@ -17,6 +17,11 @@ agent reviewers contradict each other and are advice, not the gate.
    shot/section) and the look rules (palette count, what's on screen at once, blur/bloom/3D). Show that first.
 3. **Prototype before build:** a standalone page with realistic data (including thin/empty states), rendered and checked
    by you, shown as an artifact or screenshots. Their OK, then implement in the real app.
+   **A new look starts as one screen,** at the size they will look at it. No sub-pages, brand pack or team of agents before a yes.
+   On 2027-01-01 six complete versions of one site were rejected in a row, each on a guessed look; agent critics had scored one
+   of them up to 9. The single screen shown after that got a yes at once. That yes covers the look, not the page: the
+   full site built from it in one go was dropped again, so show the next two sections before the rest.
+   After two rejected looks, stop guessing and ask for one existing site they want it to be like.
 4. For art or variants, end with a picker page they can tap through, and use their picks.
 5. **"Unique", "go all out", "a piece of art"** means an art direction made for this piece: its own illustration
    style or characters, hand-made icons, custom assets and custom animation. Dropping existing screenshots and
@@ -45,10 +50,12 @@ agent reviewers contradict each other and are advice, not the gate.
 - Minimal app UI: monochrome + one signal colour, closed type scale, 8pt spacing, one "selected" style, at most one raised
   surface per page, few top-level tabs, each fact stated once, one verb per action.
 - Type never thin (body ≥ 500 weight). Tinted neutrals, not pure black/white.
-- Icons hand-made on one grid and stroke, never stock packs or emoji-looking 2.5D icons next to text. Real brand logos for
-  real products.
+- Icons: one set, on one grid and stroke, sharp at the size shown, never emoji-looking 2.5D icons next to text. Draw them yourself only
+  if they come out as crisp as a professional set: two home-made sets (rendered glass, then flat two-colour) were rejected in one
+  night as dull and unpolished (2027-01-02). Otherwise take one open-licence set made by designers, and say so. Real brand logos
+  for real products.
 - **Banned generic AI patterns:** centred hero with two buttons over a mockup, bento grids, three-step icon rows,
-  Geist/serif dark heroes, logo strips, glows everywhere, pill eyebrows, cards around everything, numbered sections, stat
+  Geist/serif dark heroes, strips of client logos, glows everywhere, pill eyebrows, cards around everything, numbered sections, stat
   rows, chips + icon tiles, mono/hairline "paper" pages, googly-eye blob mascots, too jolly/curvy ("feels like a memecoin
   page about to rug"). Also, inside a custom direction (each rejected 2026-12): every section in the same form, a
   colour bar or its own accent colour on each card, a row of phone mockups, a device frame around footage that
@@ -100,44 +107,34 @@ eruit komt is diabolical" (owner, 2026-12-12). What sells a shop is the shop its
 
 ## A page that sells a service to businesses
 
-When the owner offers a service (a check, a scan), start calm and premium, like an Apple product page: white, light grey and
-black, one accent colour on the button only, large tight type, a lot of empty space. The confident colour they love is for apps:
-full-width colour bands and a loud themed object were rejected here (2026-12-29), the calm version accepted a round later.
+Until 2027-01-02 this section said: white and calm, with one rendered object that stands for the offer. A first small page in that
+style was accepted; the full site built on it was rejected as having no colour, no motion and no experience, and the rendered
+lock got "is this lock online security?". What thirteen versions taught (the last one has no verdict yet):
 
-- **One realistic object that means the offer,** rendered with real light and material (a metal padlock for a security check),
-  with one small physical movement. No Blender on the laptop: a small path tracer of your own that writes WebP frames was enough.
-- **Show the problem before the offer,** with one example the customer recognises, such as a fake mail in their own name.
-- **Asked for working animations?** Let the object answer to scroll and drag and let the example play out. Check reduced motion,
-  dark mode and the published link. At the hand-over, say what is a guess (the price) and what is missing (contact details).
+1. **Start from the company they want to be.** Ask for one, or find two or three in the same trade and let them point. Take its section
+   order, grid, card sizes and tone of voice. Your own text, colours and images; never its words or photos, and no certificates,
+   clients or partners the owner doesn't have. This was the first version whose structure drew no complaint, and the next
+   round was "the right way".
+2. **Show the thing itself, not a metaphor.** A scam mail, a line of code with the hole in it, the real report. Locks, keys and
+   keyholes came back in version after version until the owner asked what it was with the agent and keys. A name may be a metaphor;
+   the pictures and headlines may not. A headline says literally what the customer gets, no wordplay.
+3. **The first screen says what the company does,** for whom, and the next step. Then the problem, with an example the customer
+   recognises, before the offer.
+4. **Calm is not empty, and alive is not busy.** One tile style, one width and one corner radius (small) for the whole page, few things per
+   screen, colour mostly in the icons and logos. Then give each section one thing that moves or can be tried. "Too busy" and
+   "dead and boring" came twenty minutes apart, about two versions in a row.
+   A strip with the real logos of the products the service works with, right under the hero, was the part they liked best.
+5. **No mood pictures.** Versions with an invented shop, a made-up customer, a 3D scene or atmospheric photos were all rejected. Use a
+   picture only if it shows something real.
+6. **Phone first,** at 390 px, when that is where they look. Ask dark or light with the first screen: the dark one won here.
+7. **Before you show it, read your own page from top to bottom as a customer,** on the phone size. The owner asked why the agent
+   didn't look at its own site. Don't call a version good yourself.
+8. At the hand-over, list every promise the page makes in their name (price, free checks, what happens to data) and what is a guess.
 
 ## A game
 
-A game the owner picked on its pitch was then rejected three times in one day (2026-12-14): the loop built was not
-the one they pictured, hours went into landmarks while the loop stood still, and there was one collectible where
-the genre has dozens.
-
-1. **Name the device first.** Read in the existing game, or ask, what it is played on, and whether the owner wants maximum
-   graphics or maximum speed there. Put both in the first message and in every agent's brief. On 2026-12-25 a phone game
-   was rebuilt for two and a half hours with the laptop as the main target until the owner pointed it out; the agent then
-   planned lighter graphics for the phone, and the owner wanted the maximum.
-2. **Agree the loop, not only the pitch.** One pitch fits two different games. Before building, write what the
-   player does every minute in one line (do, get, spend it on) and get the owner's yes on that line.
-3. **Loop first, scenery after.** Build the loop the genre's biggest games share (your research already lists it)
-   until repeating it is fun. Originality goes into the theme and the art. The map is where the loop happens; it
-   grows afterwards.
-4. **Content in the genre's quantities.** Where the hits have dozens of collectibles over many tiers, plan dozens
-   and build a pipeline that makes them; one sample reads as thin. Every item gets its own silhouette, and a tier
-   reads at a glance from colour, effect, frame and reveal. Never one model recoloured.
-5. **Take the HUD from the genre's top games,** not from your concept still and not from the owner's app taste
-   (linear, attio): flat translucent pills were rejected for a game. Knowing this rule was not enough: three themed
-   concepts drawn from the agent's own ideas were all rejected two days later. So before drawing, collect screenshots of
-   the same screen (HUD, shop, inventory) in 2–3 top games, write one line per game on what you take from it, and show
-   those next to your concept. For a rack or shelf the owner asked for a carousel that
-   shows the whole collection. Look at the rendered concepts yourself before sending them; reading the code is not looking.
-6. **Judge reveals in motion.** An unlock, hatch or reward animation is the centrepiece: capture frames across the
-   whole sequence and check them with `animation-principles`, never one still.
-7. **When the owner plays while you build,** don't take over their camera, character or screen for a test. Test on
-   a copy off to the side. Twice a "stop" arrived while a test held their view.
+Read `games.md` in this folder before you build a game, its HUD, items or map: name the device, agree the minute-to-minute loop,
+build the loop before the scenery, take the HUD from the genre's top games.
 
 ## Artifacts
 
